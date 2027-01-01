@@ -1,6 +1,6 @@
 // Offline support: try the network first so updates show up, fall back to the
 // cached copy when there's no signal.
-const VERSION = 'v1798834963';
+const VERSION = 'v1798835707';
 const CACHE = 'year-in-pixels-' + VERSION;
 const SHELL = ['./', 'index.html', 'local.js', 'notify.js',
   'manifest.webmanifest', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'];
