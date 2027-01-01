@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Year in pixels</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;900&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#dfe9e2,#2c3768);--ink:light-dark(#14211b,#fff6e6);--soft:light-dark(#4b5c53,#c6cde8);
+--board:light-dark(#fff,#e9dfd8);--blank:light-dark(#e3eae6,#d0c9c3);--later:light-dark(#f1f5f3,#ddd4cd);--label:#55625b;
+--tag:#14734b;--field:light-dark(#fff,#3b4780);--line:light-dark(#7f9488,#8d98c9)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif}
+main{max-width:920px;margin:auto;padding:0 16px 40px}
+button,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;background:none;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}
+header{display:flex;align-items:center;justify-content:center;gap:8px;padding-top:12px}
+header div{text-align:center;min-width:130px}
+h1{margin:0;font-size:36px;font-weight:900;line-height:1.05}
+header p{margin:0;font-size:14px;color:var(--soft)}
+header button{width:44px;font-size:30px;line-height:1}
+#stats{margin-top:24px}#stats p{font-size:14px;color:var(--soft);margin:8px 0 0}
+dl{margin:8px 0 0}dl div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:10px 0;border-top:1px solid var(--line)}
+dt{font-weight:600}dd{margin:0}dd:first-of-type{font-size:22px;font-weight:900;line-height:1.1;text-align:end}dd+dd{grid-column:1/-1;font-size:14px;color:var(--soft)}
+#bell{display:grid;place-items:center}#bell svg{width:24px}
+#remind,#backup{margin-top:24px}#remind p,#backup p{margin:6px 0 10px}#remind div,#backup div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#remind input{font:inherit;color:inherit;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--field)}
+#remind button,#backup button{padding:0 16px;border-radius:12px;font-weight:600;border:1px solid var(--line)}#remind #add{background:var(--tag);color:#fff;border-color:var(--tag)}
+#panel{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0 8px;margin-bottom:8px}
+h2{margin:0;font-size:24px;font-weight:900;line-height:1.1;text-align:center}
+#scale{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;border:0;margin:6px 0 0;padding:0}
+#scale label{display:grid;place-items:center;height:44px;cursor:pointer}
+#scale input{position:absolute;opacity:0;width:1px;height:1px}
+#scale span{width:100%;max-width:40px;height:30px;border-radius:8px;background:var(--c);box-shadow:inset 0 -3px 0 #0002;transition:transform .15s}
+#scale input:checked+span{transform:scale(1.12);outline:3px solid var(--ink);outline-offset:1px}
+#scale input:focus-visible+span{outline:3px dashed var(--ink);outline-offset:2px}
+#scale:disabled{opacity:.4}
+.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);margin-bottom:6px}
+textarea{display:block;width:100%;height:60px;resize:none;border:1px solid var(--line);border-radius:12px;background:var(--field);padding:6px 12px}
+textarea::placeholder{color:var(--soft);opacity:1}
+.row{display:flex;align-items:center;gap:4px;min-height:44px;font-size:14px;color:var(--soft)}
+#status{flex:1}
+.row button{font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px;padding:0 8px}
+#board{display:grid;grid-template-columns:20px repeat(12,minmax(0,1fr));background:var(--board);border-radius:18px;padding:10px 10px 12px 4px;box-shadow:0 10px 30px #0002}
+#board i{font-style:normal;font-size:13px;line-height:22px;text-align:center;color:var(--label)}
+#board button{min-height:0;height:22px;padding:1.5px}
+#board b{display:block;height:100%;border-radius:5px;background:var(--c,var(--blank));box-shadow:inset 0 -2px 0 #00000024;transition:background .25s}
+#board button:disabled{opacity:1}#board button:disabled b{background:var(--later);box-shadow:none}
+#board .today b{outline:2px solid var(--tag)}
+#board .on b{outline:3px solid #14211b}
+#board button:focus-visible{outline:3px solid var(--tag);outline-offset:0;border-radius:6px}
+#board .pop b{animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.3) rotateX(90deg)}}
+@media(min-width:760px){main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 40px;align-items:start;padding-top:24px}
+header{grid-column:1;justify-content:start}#panel{grid-column:1;top:24px;padding-top:28px}#board{grid-column:2;grid-row:1/4}h2{text-align:start}textarea{height:120px}main{grid-template-rows:auto 1fr}#stats{grid-column:2}#stats h2{text-align:start}#remind,#backup{grid-column:2}#remind h2,#backup h2{text-align:start}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pixels">
+<meta name="theme-color" content="#dfe9e2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2c3768" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<style>#install{margin:0;padding:12px 16px;background:#14734b;color:#fff;font-weight:600}</style>
+</head>
+<body>
+<main>
+<header>
+<button id="prev" aria-label="Previous year">‹</button>
+<div><h1 id="year"></h1><p id="count">&nbsp;</p></div>
+<button id="next" aria-label="Next year">›</button>
+<button id="bell" aria-label="Nightly reminder" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 8H4c0-1 2-2 2-8M10 21h4"/></svg></button>
+</header>
+<section id="panel">
+<h2 id="ask">How was today?</h2>
+<fieldset id="scale" aria-labelledby="ask" disabled></fieldset>
+<div class="ends"><span>rough</span><span>great</span></div>
+<textarea id="note" aria-label="A few words about the day" maxlength="500" disabled></textarea>
+<div class="row"><span id="status" role="status">Loading your days…</span>
+<button id="undo" hidden>Undo</button><button id="clear" hidden>Clear day</button><button id="today" hidden>Go to today</button></div>
+</section>
+<section id="board" aria-label="Your year, one square per day"></section>
+<section id="stats">
+<h2 id="stats-title"></h2>
+<dl id="stats-list"></dl>
+<p id="stats-note"></p>
+</section>
+<section id="remind" hidden>
+<h2>Nightly reminder</h2>
+<p>Adds a daily event to your phone's calendar. It alerts you even when this app is closed.</p>
+<div><input type="time" id="remind-time" aria-label="Reminder time" value="22:00"><button id="add">Add to calendar</button><button id="test">Test in 3 minutes</button></div>
+<p id="remind-msg" role="status"></p>
+<p>To change the time, delete the old event in Calendar first, then add it again.</p>
+</section>
+<section id="backup" hidden>
+<h2>Backup</h2>
+<p>Saves every day you've logged to one file. Restoring adds missing days and never changes ones already here.</p>
+<div><button id="save-backup">Save backup</button><button id="pick-backup">Restore from file</button><input type="file" id="backup-file" accept=".json,application/json" aria-label="Backup file" hidden></div>
+<p id="backup-msg" role="status"></p>
+</section>
+</main>
+<script src="local.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const COLORS = ['#b5383c','#cb5038','#d6613a','#e07840','#eda355','#f2cc74','#d3db80','#7fbc74','#76b091','#78a8b8','#7399dc'];
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const FIRST = 2020; // earliest year; backup reads every year from here
+const pad = n => String(n).padStart(2, '0');
+const key = (y, m, d) => `${y}-${pad(m)}-${pad(d)}`;
+const todayKey = () => { const d = new Date(); return key(d.getFullYear(), d.getMonth() + 1, d.getDate()); };
+const yearOf = k => +k.slice(0, 4);
+const nice = k => `${MONTHS[+k.slice(5, 7) - 1]} ${+k.slice(8)}`;
+
+let now = todayKey(), sel = now, year = yearOf(now);
+let days = {};        // what the store holds for this year: date -> {y, c: 0-10, n: words}
+let pending = {};     // edits not saved yet: date -> {y, c, n}, or null for a cleared day
+let col = null, store = '', ready = false, stop = null, slow, timer, busy = false, undo = null, message = '';
+
+const entry = k => k in pending ? pending[k] : days[k];
+const say = t => { message = t; $('status').textContent = t; };
+
+// Unsaved edits are mirrored here so closing the page mid-save loses nothing.
+const mirror = () => { try { localStorage.setItem(store, JSON.stringify(pending)); } catch {} };
+
+function edit(k, value) {
+  pending[k] = value; mirror(); say('Saving…');
+  clearTimeout(timer); timer = setTimeout(flush, 500);
+  render();
+}
+async function flush() {
+  clearTimeout(timer);
+  if (busy || !col) return;
+  busy = true;
+  try {
+    for (let k; (k = Object.keys(pending)[0]);) {
+      const v = pending[k];
+      await (v ? col.doc(k).set(v) : col.doc(k).delete());
+      if (yearOf(k) === year) { if (v) days[k] = v; else delete days[k]; }
+      if (pending[k] === v) { delete pending[k]; mirror(); }
+    }
+    say(undo ? 'Day cleared' : 'Saved');
+  } catch (e) {
+    const fixed = ['invalid_argument', 'quota_exceeded', 'revoked', 'not_granted'].includes(e?.code);
+    say(fixed ? 'Could not save. Reload the page to try again.' : 'Not saved yet. Trying again…');
+    if (!fixed) timer = setTimeout(flush, 8000);
+  }
+  busy = false;
+}
+
+function build() {
+  let h = '<i></i>' + MONTHS.map(m => `<i aria-hidden="true">${m[0]}</i>`).join('');
+  for (let d = 1; d <= 31; d++) {
+    h += `<i aria-hidden="true">${d}</i>`;
+    for (let m = 1; m <= 12; m++) h += d <= new Date(year, m, 0).getDate() ? `<button data-k="${key(year, m, d)}"><b></b></button>` : '<i></i>';
+  }
+  $('board').innerHTML = h;
+}
+const GOOD = 7, ROUGH = 3; // good = green or blue, rough = red or dark orange
+const dayNo = k => Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8)) / 864e5;
+const plural = n => `${n} ${n === 1 ? 'day' : 'days'}`;
+const mean = a => a.reduce((s, n) => s + n, 0) / a.length;
+function yearStats(list) { // list: [date, 0-10] in date order
+  const rows = [['Average', `${mean(list.map(d => d[1])).toFixed(1)} / 10`, `From ${plural(list.length)}`]];
+  const months = MONTHS.map((name, i) => [name, list.filter(d => +d[0].slice(5, 7) === i + 1).map(d => d[1])])
+    .filter(m => m[1].length >= 5).map(m => [m[0], mean(m[1])]).sort((a, b) => b[1] - a[1]);
+  if (months.length > 1) rows.push(['Best month', months[0][0], `Average ${months[0][1].toFixed(1)}`]);
+  let run = null, best = null, fell = null, climb = null;
+  for (const [k, c] of list) {
+    if (c >= GOOD) {
+      run = run && dayNo(k) === dayNo(run.to) + 1 ? { from: run.from, to: k, n: run.n + 1 } : { from: k, to: k, n: 1 };
+      if (!best || run.n > best.n) best = run;
+      if (fell) { const n = dayNo(k) - dayNo(fell); if (!climb || n > climb.n) climb = { from: fell, to: k, n }; fell = null; }
+    } else { run = null; if (c <= ROUGH) fell ??= k; }
+  }
+  if (best) rows.push(['Longest good streak', plural(best.n), best.n > 1 ? `${nice(best.from)} to ${nice(best.to)}` : nice(best.from)]);
+  if (climb) rows.push(['Longest climb back', plural(climb.n), `From a rough ${nice(climb.from)} to a good ${nice(climb.to)}`]);
+  return rows;
+}
+function renderStats() {
+  const list = [...new Set([...Object.keys(days), ...Object.keys(pending)])].filter(k => yearOf(k) === year && entry(k)).sort().map(k => [k, entry(k).c]);
+  const enough = ready && list.length >= 3;
+  $('stats-title').textContent = `Your ${year}${year === yearOf(now) ? ' so far' : ''}`;
+  $('stats-list').innerHTML = enough ? yearStats(list).map(r => `<div><dt>${r[0]}</dt><dd>${r[1]}</dd><dd>${r[2]}</dd></div>`).join('') : '';
+  $('stats-note').textContent = enough ? 'A good day is green or blue. Best month needs 5 days in at least two months.' : ready ? 'Your stats show up here after 3 days.' : '';
+}
+function render() {
+  let count = 0;
+  for (const b of $('board').querySelectorAll('button')) {
+    const k = b.dataset.k, e = entry(k), c = e ? COLORS[e.c] : '';
+    if (e) count++;
+    if ((b.dataset.c || '') !== c) {
+      b.dataset.c = c;
+      b.firstChild.style.setProperty('--c', c || 'var(--blank)');
+      b.classList.toggle('pop', !!c && k === sel);
+    }
+    b.disabled = k > now;
+    b.tabIndex = k === sel ? 0 : -1;
+    b.classList.toggle('on', k === sel);
+    b.classList.toggle('today', k === now);
+    if (k === sel) b.setAttribute('aria-current', 'date'); else b.removeAttribute('aria-current');
+    b.setAttribute('aria-label', `${nice(k)}, ${e ? e.c + ' out of 10' : 'blank'}`);
+  }
+  const e = entry(sel);
+  $('year').textContent = year;
+  $('count').textContent = ready ? `${count} ${count === 1 ? 'day' : 'days'} logged` : '\u00a0';
+  $('ask').textContent = sel === now ? 'How was today?' : `How was ${nice(sel)}?`;
+  $('scale').disabled = !ready;
+  for (const r of $('scale').querySelectorAll('input')) r.checked = !!e && +r.value === e.c;
+  const note = $('note');
+  note.disabled = !ready || !e;
+  note.placeholder = e ? 'Add a few words, so you remember why' : 'Pick a colour, then add a few words';
+  const words = e ? e.n : '';
+  if (note.value !== words && (document.activeElement !== note || note.dataset.k !== sel)) note.value = words;
+  note.dataset.k = sel;
+  $('clear').hidden = !ready || !e;
+  $('undo').hidden = !undo;
+  $('today').hidden = sel === now;
+  $('prev').disabled = year <= FIRST;
+  $('next').disabled = year >= yearOf(now);
+  $('save-backup').disabled = $('pick-backup').disabled = !ready;
+  renderStats();
+}
+function pick(k) { undo = null; sel = k; if (message === 'Day cleared') say(''); render(); }
+
+function load() {
+  stop?.(); clearTimeout(slow); days = {}; ready = false;
+  build(); render();
+  if (!col) return;
+  const y = year;
+  say('Loading your days…');
+  slow = setTimeout(() => say("Can't reach your saved days yet. Check your connection."), 10000);
+  // Editing waits for the confirmed copy, so a save can never wipe words that had not loaded.
+  stop = col.where('y', '==', y).limit(400).onSnapshot(s => {
+    if (y !== year) return;
+    days = Object.fromEntries(s.docs.map(d => [d.id, d.data()]));
+    if (!s.metadata.fromCache && !ready) { ready = true; clearTimeout(slow); say(''); if (Object.keys(pending).length) flush(); }
+    render();
+  }, () => { clearTimeout(slow); ready = false; render(); say('Lost the connection. Reload the page to keep going.'); });
+}
+function go(y) { year = y; undo = null; sel = y === yearOf(now) ? now : key(y, 12, 31); load(); }
+
+$('scale').innerHTML = COLORS.map((c, i) => `<label><input type="radio" name="mood" id="mood-${i}" value="${i}" aria-label="${i} out of 10"><span style="--c:${c}"></span></label>`).join('');
+$('scale').onchange = ev => { undo = null; edit(sel, { y: year, c: +ev.target.value, n: entry(sel)?.n || '' }); };
+$('note').oninput = ev => { const e = entry(sel); if (e) { undo = null; edit(sel, { y: year, c: e.c, n: ev.target.value }); } };
+$('note').onblur = () => { if (Object.keys(pending).length) flush(); };
+$('clear').onclick = () => { undo = { k: sel, v: entry(sel) }; edit(sel, null); $('undo').focus(); };
+$('undo').onclick = () => { const u = undo; undo = null; edit(u.k, u.v); };
+$('today').onclick = () => year === yearOf(now) ? pick(now) : go(yearOf(now));
+$('prev').onclick = () => go(year - 1);
+$('next').onclick = () => go(year + 1);
+$('board').onclick = ev => { const b = ev.target.closest('button'); if (b) pick(b.dataset.k); };
+$('board').onkeydown = ev => {
+  const step = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[ev.key];
+  if (!step) return;
+  ev.preventDefault();
+  const k = key(year, +sel.slice(5, 7) + step[0], +sel.slice(8) + step[1]);
+  const b = $('board').querySelector(`[data-k="${k}"]:enabled`);
+  if (b) { pick(k); b.focus(); }
+};
+// Nightly reminder: a page cannot send iPhone alerts, so it hands Calendar an event that does.
+let downloads = null;
+const stamp = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+function calendar(start, daily) {
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Year in pixels//EN', 'BEGIN:VEVENT',
+    `UID:year-in-pixels-${daily ? 'nightly' : 'test'}-${Date.now()}`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`,
+    `DTSTART:${stamp(start)}`, 'DURATION:PT5M', ...(daily ? ['RRULE:FREQ=DAILY'] : []),
+    `SUMMARY:${daily ? 'How was today?' : 'Test: How was today?'}`, 'DESCRIPTION:Colour in one square.',
+    // No link from the phone version: it would open Safari, which cannot see the Home Screen app's days.
+    ...(window.onPhone ? [] : ['URL:']), 'TRANSP:TRANSPARENT',
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:How was today?', 'TRIGGER:PT0S', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+}
+async function remind(start, daily) {
+  const msg = $('remind-msg');
+  try {
+    await downloads.save({ filename: daily ? 'nightly-reminder.ics' : 'reminder-test.ics', data: calendar(start, daily) });
+    const at = start.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    msg.textContent = `Now open the file and add it to Calendar. ${daily ? 'The first alert comes ' + (start.getDate() === new Date().getDate() ? 'today' : 'tomorrow') : 'The test alert comes'} at ${at}.`;
+  } catch (e) {
+    msg.textContent = e?.code === 'declined' ? 'Nothing was added.' : "This view can't save the calendar file. Open the page in Safari and try again.";
+  }
+}
+try { $('remind-time').value = localStorage.getItem('pixels-remind') || '22:00'; } catch {}
+$('remind-time').onchange = ev => { try { localStorage.setItem('pixels-remind', ev.target.value); } catch {} };
+$('add').onclick = () => {
+  const [h, m] = ($('remind-time').value || '22:00').split(':').map(Number), d = new Date();
+  d.setHours(h, m, 0, 0); if (d <= new Date()) d.setDate(d.getDate() + 1);
+  remind(d, true);
+};
+$('test').onclick = () => remind(new Date(Date.now() + 3 * 60000), false);
+$('bell').onclick = () => { $('remind').scrollIntoView({ block: 'end' }); $('remind-time').focus({ preventScroll: true }); };
+window.claude?.use('downloads').then(d => { downloads = d; $('bell').hidden = $('remind').hidden = $('backup').hidden = !d; }).catch(() => {});
+
+async function everyDay() {
+  const years = []; for (let y = FIRST; y <= yearOf(now); y++) years.push(y);
+  const found = await Promise.all(years.map(y => col.where('y', '==', y).limit(400).get()));
+  const all = Object.fromEntries(found.flatMap(s => s.docs.map(d => [d.id, d.data()])));
+  for (const k in pending) if (pending[k]) all[k] = pending[k]; else delete all[k];
+  return all;
+}
+$('save-backup').onclick = async () => {
+  const msg = $('backup-msg');
+  try {
+    const all = await everyDay(), n = Object.keys(all).length;
+    if (!n) { msg.textContent = 'Nothing to back up yet.'; return; }
+    await downloads.save({ filename: `year-in-pixels-${todayKey()}.json`, data: JSON.stringify({ app: 'year-in-pixels', days: all }) });
+    msg.textContent = `Backup made with ${plural(n)}. Keep the file somewhere safe.`;
+  } catch (e) { msg.textContent = e?.code === 'declined' ? 'No backup was saved.' : "Couldn't save the backup. Try again."; }
+};
+$('pick-backup').onclick = () => $('backup-file').click();
+$('backup-file').onchange = async ev => {
+  const msg = $('backup-msg'), file = ev.target.files[0];
+  if (!file) return;
+  let data; try { data = JSON.parse(await file.text()); } catch {}
+  ev.target.value = '';
+  if (data?.app !== 'year-in-pixels' || !data.days || typeof data.days !== 'object') { msg.textContent = "That isn't a Year in pixels backup. Nothing was changed."; return; }
+  try {
+    const all = await everyDay(); let added = 0;
+    for (const [k, v] of Object.entries(data.days)) {
+      const d = /^\d{4}-\d\d-\d\d$/.test(k) && new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8));
+      const real = d && key(d.getFullYear(), d.getMonth() + 1, d.getDate()) === k && yearOf(k) >= FIRST && k <= now;
+      if (!real || all[k] || !Number.isInteger(v?.c) || v.c < 0 || v.c > 10) continue;
+      pending[k] = { y: yearOf(k), c: v.c, n: String(v.n ?? '').slice(0, 500) }; added++;
+    }
+    mirror(); render(); flush();
+    msg.textContent = added ? `Added ${plural(added)}.` : 'Every day in that file is already here.';
+  } catch { msg.textContent = "Couldn't read your saved days. Try again."; }
+};
+
+// Left open overnight: move on to the new day.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (Object.keys(pending).length) flush(); return; }
+  const t = todayKey(); if (t === now) return;
+  const was = sel === now; now = t;
+  if (was && yearOf(now) !== year) go(yearOf(now)); else { if (was) sel = now; render(); }
+});
+
+load();
+(async () => {
+  const [db, user] = await Promise.all([window.claude?.use('db'), window.claude?.use('user')]);
+  const id = await user?.id();
+  if (!db || !id) return say('Open this page signed in to Claude to save your days.');
+  store = 'pixels-unsaved-' + id;
+  try { pending = JSON.parse(localStorage.getItem(store)) || {}; } catch {}
+  col = db.collection('data/users/' + id);
+  load();
+})().catch(() => say("Couldn't load your days. Reload the page to try again."));
+}
+</script>
+</body>
+</html>
