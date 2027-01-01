@@ -19,13 +19,13 @@ button,textarea,input{font:inherit;color:inherit}
 button{min-height:44px;border:0;background:none;cursor:pointer;touch-action:manipulation}
 button:disabled{opacity:.35;cursor:default}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-main{position:fixed;inset:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+main{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);padding-top:calc(env(safe-area-inset-top,0px) + 18px)} /* iOS blurs whatever touches the status bar */
 #pages{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
 #pages::-webkit-scrollbar{display:none}
 #pages>section{flex:0 0 100%;height:100%;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;padding:0 max(16px,calc(50% - 240px)) 12px}
 h1,h2,h3,p{margin:0}
 h1{font-size:28px;font-weight:900;line-height:1}
-#pages h1.top{font-size:32px;padding:20px 0 16px}
+#pages h1.top{font-size:32px;padding:6px 0 16px}
 h3{font-size:18px;font-weight:900}
 nav{display:grid;grid-template-columns:repeat(3,1fr);background:var(--bar);padding:0 max(0px,calc(50% - 240px)) env(safe-area-inset-bottom,0px)}
 nav button{display:grid;justify-items:center;align-content:center;height:56px;gap:2px;font-size:13px;font-weight:600;color:var(--soft)}
@@ -56,7 +56,7 @@ textarea{flex:1;height:56px;resize:none;border:1px solid var(--line);border-radi
 textarea:disabled,textarea::placeholder{opacity:1;-webkit-text-fill-color:var(--soft)}
 .words button{font-weight:600;font-size:15px;padding:0 6px}
 
-#board{flex:1 0 auto;display:grid;grid-template-columns:20px repeat(12,minmax(0,1fr));grid-template-rows:18px repeat(31,minmax(14px,1fr));background:var(--board);border-radius:16px;padding:6px 8px 8px 4px;max-height:860px}
+#board{flex:1 0 auto;display:grid;grid-template-columns:20px repeat(12,minmax(0,1fr));grid-template-rows:18px repeat(31,minmax(13px,1fr));background:var(--board);border-radius:16px;padding:6px 8px 8px 4px;max-height:860px}
 #board i{font-style:normal;font-size:12px;line-height:1;place-self:center;color:var(--label)}
 #board button{min-height:0;height:100%;padding:1px 1.5px}
 #board b{display:block;height:100%;border-radius:4px;background:var(--c,var(--blank));box-shadow:inset 0 -2px 0 #00000024;transition:background .25s}
