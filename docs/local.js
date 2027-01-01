@@ -26,8 +26,8 @@ window.onPhone = true;
   navigator.storage?.persist?.();
   if (navigator.standalone === false) { // iPhone Safari, not yet opened from the Home Screen
     const p = document.createElement('p'); p.id = 'install';
-    p.textContent = 'Add this page to your Home Screen first (Share, then Add to Home Screen) and log your days from there. Days logged in Safari stay in Safari.';
-    document.body.prepend(p);
+    p.textContent = 'Add this to your Home Screen, then log from the new icon. Safari keeps its own separate copy.';
+    document.querySelector('main').prepend(p);
   }
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }

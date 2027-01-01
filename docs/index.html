@@ -3,60 +3,99 @@
 <head>
 <meta charset="utf-8">
 <title>Year in pixels</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;900&display=swap">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#dfe9e2,#2c3768);--ink:light-dark(#14211b,#fff6e6);--soft:light-dark(#4b5c53,#c6cde8);
---board:light-dark(#fff,#e9dfd8);--blank:light-dark(#e3eae6,#d0c9c3);--later:light-dark(#f1f5f3,#ddd4cd);--label:#55625b;
---tag:#14734b;--field:light-dark(#fff,#3b4780);--line:light-dark(#7f9488,#8d98c9)}
+--board:light-dark(#fff,#e9dfd8);--blank:light-dark(#d9e3dd,#cbc3bd);--later:light-dark(#eff4f1,#ddd4cd);--label:#55625b;
+--tag:#14734b;--card:light-dark(#fff,#38447a);--line:light-dark(#7f9488,#8d98c9);--bar:light-dark(#f6faf7,#232d58)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif}
-main{max-width:920px;margin:auto;padding:0 16px 40px}
-button,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+button,textarea,input{font:inherit;color:inherit}
 button{min-height:44px;border:0;background:none;cursor:pointer;touch-action:manipulation}
-:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 button:disabled{opacity:.35;cursor:default}
-header{display:flex;align-items:center;justify-content:center;gap:8px;padding-top:12px}
-header div{text-align:center;min-width:130px}
-h1{margin:0;font-size:36px;font-weight:900;line-height:1.05}
-header p{margin:0;font-size:14px;color:var(--soft)}
-header button{width:44px;font-size:30px;line-height:1}
-#stats{margin-top:24px}#stats p{font-size:14px;color:var(--soft);margin:8px 0 0}
-dl{margin:8px 0 0}dl div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:10px 0;border-top:1px solid var(--line)}
-dt{font-weight:600}dd{margin:0}dd:first-of-type{font-size:22px;font-weight:900;line-height:1.1;text-align:end}dd+dd{grid-column:1/-1;font-size:14px;color:var(--soft)}
-#bell{display:grid;place-items:center}#bell svg{width:24px}
-#remind,#backup{margin-top:24px}#remind p,#backup p{margin:6px 0 10px}#remind div,#backup div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#remind input{font:inherit;color:inherit;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--field)}
-#remind button,#backup button{padding:0 16px;border-radius:12px;font-weight:600;border:1px solid var(--line)}#remind #add{background:var(--tag);color:#fff;border-color:var(--tag)}
-#panel{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0 8px;margin-bottom:8px}
-h2{margin:0;font-size:24px;font-weight:900;line-height:1.1;text-align:center}
-#scale{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;border:0;margin:6px 0 0;padding:0}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+main{position:fixed;inset:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+#pages{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+#pages::-webkit-scrollbar{display:none}
+#pages>section{flex:0 0 100%;height:100%;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;padding:0 max(16px,calc(50% - 240px)) 12px}
+h1,h2,h3,p{margin:0}
+h1{font-size:28px;font-weight:900;line-height:1}
+#pages h1.top{font-size:32px;padding:20px 0 16px}
+h3{font-size:18px;font-weight:900}
+nav{display:grid;grid-template-columns:repeat(3,1fr);background:var(--bar);padding:0 max(0px,calc(50% - 240px)) env(safe-area-inset-bottom,0px)}
+nav button{display:grid;justify-items:center;align-content:center;height:56px;gap:2px;font-size:13px;font-weight:600;color:var(--soft)}
+nav svg{width:24px;height:24px}
+nav [aria-current]{color:var(--ink)}
+nav [aria-current] svg{stroke-width:2.6}
+
+#page-year{display:flex;flex-direction:column}
+header{position:relative;display:flex;align-items:center;justify-content:center;padding-top:4px}
+header div{text-align:center;min-width:112px}
+header p{font-size:13px;line-height:1.2;color:var(--soft)}
+.arrow{width:44px;flex:none;font-size:28px;line-height:1}
+#today{position:absolute;right:0;font-weight:600;font-size:15px;padding:0 4px}
+#panel{position:sticky;top:0;z-index:2;background:var(--bg);margin:0 -16px 8px;padding:0 16px 4px}
+.ask{display:flex;align-items:center;justify-content:space-between}
+h2{font-size:22px;font-weight:900;line-height:1.1;text-align:center}
+#scale{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;border:0;margin:0;padding:0}
 #scale label{display:grid;place-items:center;height:44px;cursor:pointer}
 #scale input{position:absolute;opacity:0;width:1px;height:1px}
-#scale span{width:100%;max-width:40px;height:30px;border-radius:8px;background:var(--c);box-shadow:inset 0 -3px 0 #0002;transition:transform .15s}
-#scale input:checked+span{transform:scale(1.12);outline:3px solid var(--ink);outline-offset:1px}
+#scale span{width:100%;max-width:40px;height:32px;border-radius:9px;background:var(--c);box-shadow:inset 0 -3px 0 #0002;transition:transform .15s}
+#scale input:checked+span{transform:scale(1.1);outline:3px solid var(--ink);outline-offset:1px}
 #scale input:focus-visible+span{outline:3px dashed var(--ink);outline-offset:2px}
 #scale:disabled{opacity:.4}
-.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);margin-bottom:6px}
-textarea{display:block;width:100%;height:60px;resize:none;border:1px solid var(--line);border-radius:12px;background:var(--field);padding:6px 12px}
-textarea::placeholder{color:var(--soft);opacity:1}
-.row{display:flex;align-items:center;gap:4px;min-height:44px;font-size:14px;color:var(--soft)}
-#status{flex:1}
-.row button{font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px;padding:0 8px}
-#board{display:grid;grid-template-columns:20px repeat(12,minmax(0,1fr));background:var(--board);border-radius:18px;padding:10px 10px 12px 4px;box-shadow:0 10px 30px #0002}
-#board i{font-style:normal;font-size:13px;line-height:22px;text-align:center;color:var(--label)}
-#board button{min-height:0;height:22px;padding:1.5px}
-#board b{display:block;height:100%;border-radius:5px;background:var(--c,var(--blank));box-shadow:inset 0 -2px 0 #00000024;transition:background .25s}
+.ends{display:flex;justify-content:space-between;gap:8px;font-size:13px;line-height:20px;color:var(--soft);margin-bottom:4px}
+#status{text-align:center}
+.words{display:flex;gap:4px;align-items:center}
+textarea{flex:1;height:56px;resize:none;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:5px 12px;line-height:1.35}
+textarea:disabled,textarea::placeholder{opacity:1;-webkit-text-fill-color:var(--soft)}
+.words button{font-weight:600;font-size:15px;padding:0 6px}
+
+#board{flex:1 0 auto;display:grid;grid-template-columns:20px repeat(12,minmax(0,1fr));grid-template-rows:18px repeat(31,minmax(14px,1fr));background:var(--board);border-radius:16px;padding:6px 8px 8px 4px;max-height:860px}
+#board i{font-style:normal;font-size:12px;line-height:1;place-self:center;color:var(--label)}
+#board button{min-height:0;height:100%;padding:1px 1.5px}
+#board b{display:block;height:100%;border-radius:4px;background:var(--c,var(--blank));box-shadow:inset 0 -2px 0 #00000024;transition:background .25s}
 #board button:disabled{opacity:1}#board button:disabled b{background:var(--later);box-shadow:none}
 #board .today b{outline:2px solid var(--tag)}
 #board .on b{outline:3px solid #14211b}
 #board button:focus-visible{outline:3px solid var(--tag);outline-offset:0;border-radius:6px}
 #board .pop b{animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:scale(.3) rotateX(90deg)}}
-@media(min-width:760px){main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 40px;align-items:start;padding-top:24px}
-header{grid-column:1;justify-content:start}#panel{grid-column:1;top:24px;padding-top:28px}#board{grid-column:2;grid-row:1/4}h2{text-align:start}textarea{height:120px}main{grid-template-rows:auto 1fr}#stats{grid-column:2}#stats h2{text-align:start}#remind,#backup{grid-column:2}#remind h2,#backup h2{text-align:start}}
+
+.card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:12px}
+.card>p{color:var(--soft);font-size:15px;margin-top:4px}
+.pair~p{margin-top:12px}
+.card>p:empty{display:none}
+.card .time{display:flex;align-items:center;justify-content:space-between;margin:12px 0;font-weight:600}
+input[type=time]{-webkit-appearance:none;appearance:none;height:48px;min-width:124px;padding:0 12px;border:1px solid var(--line);border-radius:14px;background:var(--bg);font-size:18px;font-weight:600;text-align:center}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.pair button{min-height:48px;border-radius:14px;font-weight:600;border:1px solid var(--line);padding:0 6px}
+.pair #add{background:var(--tag);color:#fff;border-color:var(--tag)}
+
+#wait{text-align:center;padding:28px 16px}
+#wait div{display:flex;justify-content:center;gap:8px;margin-bottom:16px}
+#wait i{width:56px;height:40px;border-radius:12px;border:2px dashed var(--line)}
+#wait i.in{border:0;background:#7fbc74;box-shadow:inset 0 -4px 0 #0002}
+#average{display:flex;align-items:center;gap:16px}
+#average b{display:grid;place-items:center;flex:none;width:108px;height:80px;border-radius:20px;background:var(--c);box-shadow:inset 0 -5px 0 #0002;color:#14211b;font-size:40px;font-weight:900}
+#average p{font-size:15px;color:var(--soft)}
+#months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;height:150px;margin-top:12px}
+#months div{display:flex;flex-direction:column;justify-content:end;align-items:center;font-size:12px;line-height:18px}
+#months b{width:100%;max-width:26px;min-height:4px;border-radius:6px 6px 3px 3px;background:var(--c,var(--line));flex:none}
+#months span{color:var(--soft)}
+#mix{display:flex;gap:2px;height:32px;margin-top:12px}
+#mix b{background:var(--c);border-radius:5px;min-width:4px}
+dl{margin:0}dl div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:12px 0}
+dl div:first-child{padding-top:0}dl div:last-child{padding-bottom:0}dl div+div{border-top:1px solid color-mix(in srgb,var(--line) 45%,transparent)}
+dt{font-weight:600}dd{margin:0}dd:first-of-type{font-size:22px;font-weight:900;line-height:1.1;text-align:end}dd+dd{grid-column:1/-1;font-size:14px;color:var(--soft)}
+.hint{font-size:14px;color:var(--soft);padding:0 4px}
+@media(min-width:1000px){nav{display:none}#pages{max-width:1240px;width:100%;margin:auto;gap:24px;padding:12px 24px;overflow:hidden}
+#pages>section{flex:1 1 0;padding:0 4px 12px}#pages>#page-year{flex:1.3 1 0;padding:0 16px 12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <meta name="robots" content="noindex">
@@ -68,43 +107,62 @@ header{grid-column:1;justify-content:start}#panel{grid-column:1;top:24px;padding
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<style>#install{margin:0;padding:12px 16px;background:#14734b;color:#fff;font-weight:600}</style>
+<style>#install{padding:8px 16px;font-size:15px;line-height:1.3;background:#14734b;color:#fff;font-weight:600}</style>
 </head>
 <body>
 <main>
-<header>
-<button id="prev" aria-label="Previous year">‹</button>
-<div><h1 id="year"></h1><p id="count">&nbsp;</p></div>
-<button id="next" aria-label="Next year">›</button>
-<button id="bell" aria-label="Nightly reminder" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 8H4c0-1 2-2 2-8M10 21h4"/></svg></button>
-</header>
-<section id="panel">
-<h2 id="ask">How was today?</h2>
-<fieldset id="scale" aria-labelledby="ask" disabled></fieldset>
-<div class="ends"><span>rough</span><span>great</span></div>
-<textarea id="note" aria-label="A few words about the day" maxlength="500" disabled></textarea>
-<div class="row"><span id="status" role="status">Loading your days…</span>
-<button id="undo" hidden>Undo</button><button id="clear" hidden>Clear day</button><button id="today" hidden>Go to today</button></div>
-</section>
-<section id="board" aria-label="Your year, one square per day"></section>
-<section id="stats">
-<h2 id="stats-title"></h2>
-<dl id="stats-list"></dl>
-<p id="stats-note"></p>
-</section>
-<section id="remind" hidden>
-<h2>Nightly reminder</h2>
-<p>Adds a daily event to your phone's calendar. It alerts you even when this app is closed.</p>
-<div><input type="time" id="remind-time" aria-label="Reminder time" value="22:00"><button id="add">Add to calendar</button><button id="test">Test in 3 minutes</button></div>
+<div id="pages">
+<section id="page-more" aria-label="Reminder and backup">
+<h1 class="top">Reminder and backup</h1>
+<p id="nofiles" class="hint">These aren't available in this view.</p>
+<div class="card" id="remind" hidden>
+<h3>Nightly reminder</h3>
+<p>Your phone's calendar alerts you every night, even when this app is closed.</p>
+<label class="time">Remind me at <input type="time" id="remind-time" value="22:00"></label>
+<div class="pair"><button id="test">Test in 3 min</button><button id="add">Add to calendar</button></div>
 <p id="remind-msg" role="status"></p>
-<p>To change the time, delete the old event in Calendar first, then add it again.</p>
-</section>
-<section id="backup" hidden>
-<h2>Backup</h2>
-<p>Saves every day you've logged to one file. Restoring adds missing days and never changes ones already here.</p>
-<div><button id="save-backup">Save backup</button><button id="pick-backup">Restore from file</button><input type="file" id="backup-file" accept=".json,application/json" aria-label="Backup file" hidden></div>
+<p>Changing the time? Delete the old event in Calendar first.</p>
+</div>
+<div class="card" id="backup" hidden>
+<h3>Backup</h3>
+<p>Saves every day to one file. Restoring only adds days that are missing.</p>
+<div class="pair"><button id="pick-backup">Restore</button><button id="save-backup">Save backup</button></div>
+<input type="file" id="backup-file" accept=".json,application/json" aria-label="Backup file" hidden>
 <p id="backup-msg" role="status"></p>
+</div>
 </section>
+<section id="page-year" aria-label="Year">
+<header>
+<button id="prev" class="arrow" aria-label="Previous year">‹</button>
+<div><h1 id="year"></h1><p id="count">&nbsp;</p></div>
+<button id="next" class="arrow" aria-label="Next year">›</button>
+<button id="today" hidden>Today</button>
+</header>
+<div id="panel">
+<div class="ask"><button id="day-back" class="arrow" aria-label="Day before">‹</button><h2 id="ask">How was today?</h2><button id="day-on" class="arrow" aria-label="Day after">›</button></div>
+<fieldset id="scale" aria-labelledby="ask" disabled></fieldset>
+<div class="ends"><span>rough</span><span id="status" role="status">Loading your days…</span><span>great</span></div>
+<div class="words"><textarea id="note" aria-label="A few words about the day" maxlength="500" disabled></textarea><button id="undo" hidden>Undo</button><button id="clear" aria-label="Clear this day" hidden>Clear</button></div>
+</div>
+<div id="board" role="group" aria-label="Your year, one square per day"></div>
+</section>
+<section id="page-stats" aria-label="Stats">
+<h1 class="top" id="stats-title"></h1>
+<div class="card" id="wait" hidden><div aria-hidden="true"></div><h3 id="wait-text"></h3><p>Fill in one square a night and your patterns appear here.</p></div>
+<div id="stats" hidden>
+<div class="card" id="average"><b></b><div><h3>Average day</h3><p></p></div></div>
+<div class="card"><h3>Month by month</h3><div id="months"></div></div>
+<div class="card"><h3>Your colours</h3><div id="mix" role="img"></div><p id="mix-text"></p></div>
+<div class="card" id="records"><dl id="stats-list"></dl></div>
+<p class="hint">A good day is green or blue. Best month needs 5 days in at least two months.</p>
+</div>
+</section>
+</div>
+<nav aria-label="Pages">
+<button data-page="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 8H4c0-1 2-2 2-8M10 21h4"/></svg>Reminder</button>
+<button data-page="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>Year</button>
+<button data-page="2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20v-6M12 20V5M19 20v-10"/></svg>Stats</button>
+</nav>
 </main>
 <script src="local.js"></script>
 <script>
@@ -168,7 +226,7 @@ const dayNo = k => Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8)) / 8
 const plural = n => `${n} ${n === 1 ? 'day' : 'days'}`;
 const mean = a => a.reduce((s, n) => s + n, 0) / a.length;
 function yearStats(list) { // list: [date, 0-10] in date order
-  const rows = [['Average', `${mean(list.map(d => d[1])).toFixed(1)} / 10`, `From ${plural(list.length)}`]];
+  const rows = [];
   const months = MONTHS.map((name, i) => [name, list.filter(d => +d[0].slice(5, 7) === i + 1).map(d => d[1])])
     .filter(m => m[1].length >= 5).map(m => [m[0], mean(m[1])]).sort((a, b) => b[1] - a[1]);
   if (months.length > 1) rows.push(['Best month', months[0][0], `Average ${months[0][1].toFixed(1)}`]);
@@ -186,10 +244,29 @@ function yearStats(list) { // list: [date, 0-10] in date order
 }
 function renderStats() {
   const list = [...new Set([...Object.keys(days), ...Object.keys(pending)])].filter(k => yearOf(k) === year && entry(k)).sort().map(k => [k, entry(k).c]);
-  const enough = ready && list.length >= 3;
+  const enough = list.length >= 3;
   $('stats-title').textContent = `Your ${year}${year === yearOf(now) ? ' so far' : ''}`;
-  $('stats-list').innerHTML = enough ? yearStats(list).map(r => `<div><dt>${r[0]}</dt><dd>${r[1]}</dd><dd>${r[2]}</dd></div>`).join('') : '';
-  $('stats-note').textContent = enough ? 'A good day is green or blue. Best month needs 5 days in at least two months.' : ready ? 'Your stats show up here after 3 days.' : '';
+  $('wait').hidden = !ready || enough; $('stats').hidden = !ready || !enough;
+  if (!enough) {
+    $('wait').firstChild.innerHTML = [0, 1, 2].map(i => `<i class="${i < list.length ? 'in' : ''}"></i>`).join('');
+    $('wait-text').textContent = `${plural(3 - list.length)} until your stats`;
+    return;
+  }
+  const avg = mean(list.map(d => d[1])), big = $('average').firstChild;
+  big.textContent = avg.toFixed(1); big.style.setProperty('--c', COLORS[Math.round(avg)]);
+  $('average').querySelector('p').textContent = `Out of 10, from ${plural(list.length)}`;
+  $('months').innerHTML = MONTHS.map((name, i) => {
+    const c = list.filter(d => +d[0].slice(5, 7) === i + 1).map(d => d[1]), m = c.length ? mean(c) : null;
+    return `<div role="img" aria-label="${name}: ${m === null ? 'blank' : 'average ' + m.toFixed(1)}">${m === null ? '<b></b>' : `${m.toFixed(1)}<b style="height:${4 + m * 10.5}px;--c:${COLORS[Math.round(m)]}"></b>`}<span>${name[0]}</span></div>`;
+  }).join('');
+  const n = COLORS.map((_, c) => list.filter(d => d[1] === c).length);
+  const sum = (from, to) => n.slice(from, to + 1).reduce((x, y) => x + y, 0);
+  $('mix').innerHTML = COLORS.map((c, i) => n[i] ? `<b style="flex:${n[i]};--c:${c}"></b>` : '').join('');
+  $('mix-text').textContent = `${sum(0, ROUGH)} rough, ${sum(ROUGH + 1, GOOD - 1)} in between, ${sum(GOOD, 10)} good`;
+  $('mix').setAttribute('aria-label', $('mix-text').textContent);
+  const rows = yearStats(list);
+  $('records').hidden = !rows.length;
+  $('stats-list').innerHTML = rows.map(r => `<div><dt>${r[0]}</dt><dd>${r[1]}</dd><dd>${r[2]}</dd></div>`).join('');
 }
 function render() {
   let count = 0;
@@ -225,6 +302,8 @@ function render() {
   $('today').hidden = sel === now;
   $('prev').disabled = year <= FIRST;
   $('next').disabled = year >= yearOf(now);
+  $('day-back').disabled = sel <= key(FIRST, 1, 1);
+  $('day-on').disabled = sel >= now;
   $('save-backup').disabled = $('pick-backup').disabled = !ready;
   renderStats();
 }
@@ -245,7 +324,11 @@ function load() {
     render();
   }, () => { clearTimeout(slow); ready = false; render(); say('Lost the connection. Reload the page to keep going.'); });
 }
-function go(y) { year = y; undo = null; sel = y === yearOf(now) ? now : key(y, 12, 31); load(); }
+function go(y, k) { year = y; undo = null; sel = k || (y === yearOf(now) ? now : key(y, 12, 31)); load(); }
+function step(n) {
+  const d = new Date(+sel.slice(0, 4), +sel.slice(5, 7) - 1, +sel.slice(8) + n), k = key(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  if (yearOf(k) === year) pick(k); else go(yearOf(k), k);
+}
 
 $('scale').innerHTML = COLORS.map((c, i) => `<label><input type="radio" name="mood" id="mood-${i}" value="${i}" aria-label="${i} out of 10"><span style="--c:${c}"></span></label>`).join('');
 $('scale').onchange = ev => { undo = null; edit(sel, { y: year, c: +ev.target.value, n: entry(sel)?.n || '' }); };
@@ -253,7 +336,10 @@ $('note').oninput = ev => { const e = entry(sel); if (e) { undo = null; edit(sel
 $('note').onblur = () => { if (Object.keys(pending).length) flush(); };
 $('clear').onclick = () => { undo = { k: sel, v: entry(sel) }; edit(sel, null); $('undo').focus(); };
 $('undo').onclick = () => { const u = undo; undo = null; edit(u.k, u.v); };
-$('today').onclick = () => year === yearOf(now) ? pick(now) : go(yearOf(now));
+const toToday = () => year === yearOf(now) ? pick(now) : go(yearOf(now));
+$('today').onclick = toToday;
+$('day-back').onclick = () => step(-1);
+$('day-on').onclick = () => step(1);
 $('prev').onclick = () => go(year - 1);
 $('next').onclick = () => go(year + 1);
 $('board').onclick = ev => { const b = ev.target.closest('button'); if (b) pick(b.dataset.k); };
@@ -295,8 +381,7 @@ $('add').onclick = () => {
   remind(d, true);
 };
 $('test').onclick = () => remind(new Date(Date.now() + 3 * 60000), false);
-$('bell').onclick = () => { $('remind').scrollIntoView({ block: 'end' }); $('remind-time').focus({ preventScroll: true }); };
-window.claude?.use('downloads').then(d => { downloads = d; $('bell').hidden = $('remind').hidden = $('backup').hidden = !d; }).catch(() => {});
+window.claude?.use('downloads').then(d => { downloads = d; $('remind').hidden = $('backup').hidden = !d; $('nofiles').hidden = !!d; }).catch(() => {});
 
 async function everyDay() {
   const years = []; for (let y = FIRST; y <= yearOf(now); y++) years.push(y);
@@ -341,6 +426,17 @@ document.addEventListener('visibilitychange', () => {
   const was = sel === now; now = t;
   if (was && yearOf(now) !== year) go(yearOf(now)); else { if (was) sel = now; render(); }
 });
+
+// Three pages side by side: swipe, or use the tab bar. The year is in the middle and opens first.
+const pages = $('pages'), tabs = [...document.querySelectorAll('nav button')];
+let page = 1;
+const mark = () => tabs.forEach((t, i) => i === page ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current'));
+const show = (i, behavior) => pages.scrollTo({ left: i * pages.clientWidth, behavior });
+let width = 0;
+new ResizeObserver(() => { if (pages.clientWidth !== width) { width = pages.clientWidth; show(page, 'instant'); } }).observe(pages);
+pages.onscroll = () => { if (pages.clientWidth !== width) return; const i = Math.round(pages.scrollLeft / width); if (i !== page) { page = i; mark(); $('note').blur(); } };
+tabs.forEach((t, i) => { t.onclick = () => i === 1 && page === 1 ? toToday() : show(i, matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth'); });
+mark();
 
 load();
 (async () => {
