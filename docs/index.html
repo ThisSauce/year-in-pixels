@@ -34,31 +34,31 @@ nav [aria-current]{color:var(--ink)}
 nav [aria-current] svg{stroke-width:2.6}
 
 #page-year{display:flex;flex-direction:column}
-header{position:relative;display:flex;align-items:center;justify-content:center;padding-top:4px}
-header div{text-align:center;min-width:112px}
-header p{font-size:13px;line-height:1.2;color:var(--soft)}
 .arrow{width:44px;flex:none;font-size:28px;line-height:1}
-#today{position:absolute;right:0;font-weight:600;font-size:15px;padding:0 4px}
-#panel{position:sticky;top:0;z-index:2;background:var(--bg);margin:0 -16px 12px;padding:8px 16px 8px}
+.years{display:flex;align-items:center;justify-content:space-between;padding-bottom:12px}#pages .years .top{padding:0;font-size:28px;text-align:center}
+#panel{position:sticky;top:0;z-index:2;background:var(--bg);margin:0 -16px;padding:0 16px 8px}
 .ask{display:flex;align-items:center;justify-content:space-between}
-h2{font-size:22px;font-weight:900;line-height:1.1;text-align:center}
-#scale{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:5px;border:0;margin:4px 0 0;padding:0}
+#ask{font-size:24px;text-align:center}
+#scale{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:5px;border:0;margin:0;padding:0}
 #scale label{display:grid;place-items:center;height:44px;cursor:pointer}
 #scale input{position:absolute;opacity:0;width:1px;height:1px}
 #scale span{width:100%;max-width:40px;height:32px;border-radius:9px;background:var(--c);box-shadow:inset 0 -3px 0 #0002;transition:transform .15s}
 #scale input:checked+span{transform:scale(1.1);outline:3px solid var(--ink);outline-offset:1px}
 #scale input:focus-visible+span{outline:3px dashed var(--ink);outline-offset:2px}
 #scale:disabled{opacity:.4}
-.ends{display:flex;justify-content:space-between;gap:8px;font-size:13px;line-height:20px;color:var(--soft);margin-bottom:10px}
-#status{text-align:center}
-.words{display:flex;gap:4px;align-items:center}
-textarea{flex:1;height:56px;resize:none;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:5px 12px;line-height:1.35}
-textarea:disabled,textarea::placeholder{opacity:1;-webkit-text-fill-color:var(--soft)}
-.words button{font-weight:600;font-size:15px;padding:0 6px}
+.ends{display:flex;justify-content:space-between;gap:8px;font-size:13px;line-height:20px;color:var(--soft)}
+#today{min-height:0;padding:12px;margin:-12px 0;line-height:20px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+#sheet{position:absolute;left:16px;right:16px;top:calc(100% + 8px);background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:12px;box-shadow:0 12px 32px #0006;animation:drop .2s ease-out}
+#sheet.low{top:calc(100% + 190px)} /* early in the month: sit below the square that was just filled */
+@keyframes drop{from{opacity:0;transform:translateY(-8px)}}
+#sheet div{display:flex;justify-content:space-between;gap:8px;margin-top:8px}
+#sheet button{font-weight:600;padding:0 16px;border-radius:14px}#done{margin-left:auto;background:var(--tag);color:#fff}
+textarea{display:block;width:100%;height:76px;resize:none;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:8px 12px;line-height:1.35}
+textarea::placeholder{color:var(--soft);opacity:1}
 
-#board{flex:none;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:26px;grid-auto-rows:24px;background:var(--board);border-radius:20px;padding:8px 10px 12px}
+#board{flex:1 0 auto;max-height:800px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:20px repeat(31,minmax(16px,1fr));background:var(--board);border-radius:20px;padding:5px 10px 8px}
 #board i{font-style:normal;font-size:13px;font-weight:600;line-height:1;place-self:center;color:var(--label)}
-#board button{min-height:0;height:100%;padding:2.5px}
+#board button{min-height:0;height:100%;padding:1.5px 2.5px}
 #board b{display:block;height:100%;border-radius:6px;background:var(--c,var(--blank));box-shadow:inset 0 -2px 0 #00000024;transition:background .25s}
 #board button:disabled{opacity:1}#board button:disabled b{background:var(--later);box-shadow:none}
 #board .today b{outline:2px solid var(--tag)}
@@ -129,22 +129,19 @@ dt{font-weight:600}dd{margin:0}dd:first-of-type{font-size:22px;font-weight:900;l
 </div>
 </section>
 <section id="page-year" aria-label="Year">
-<header>
-<button id="prev" class="arrow" aria-label="Previous year">‹</button>
-<div><h1 id="year"></h1><p id="count">&nbsp;</p></div>
-<button id="next" class="arrow" aria-label="Next year">›</button>
-<button id="today" hidden>Today</button>
-</header>
 <div id="panel">
-<div class="ask"><button id="day-back" class="arrow" aria-label="Day before">‹</button><h2 id="ask">How was today?</h2><button id="day-on" class="arrow" aria-label="Day after">›</button></div>
+<div class="ask"><button id="day-back" class="arrow" aria-label="Day before">‹</button><h1 id="ask">How was today?</h1><button id="day-on" class="arrow" aria-label="Day after">›</button></div>
 <fieldset id="scale" aria-labelledby="ask" disabled></fieldset>
-<div class="ends"><span>rough</span><span id="status" role="status">Loading your days…</span><span>great</span></div>
-<div class="words"><textarea id="note" aria-label="A few words about the day" maxlength="500" disabled></textarea><button id="undo" hidden>Undo</button><button id="clear" aria-label="Clear this day" hidden>Clear</button></div>
+<div class="ends"><span>rough</span><span id="status" role="status">Loading your days…</span><span id="info" hidden><span id="year"></span>, <span id="count"></span></span><button id="today" hidden>Back to today</button><span>great</span></div>
+<div id="sheet" hidden>
+<textarea id="note" aria-label="A few words about the day" maxlength="500" placeholder="Add a few words, so you remember why"></textarea>
+<div><button id="clear">Clear day</button><button id="undo" hidden>Undo</button><button id="done">Done</button></div>
+</div>
 </div>
 <div id="board" role="group" aria-label="Your year, one square per day"></div>
 </section>
 <section id="page-stats" aria-label="Stats">
-<h1 class="top" id="stats-title"></h1>
+<div class="years"><button id="prev" class="arrow" aria-label="Previous year">‹</button><h1 class="top" id="stats-title"></h1><button id="next" class="arrow" aria-label="Next year">›</button></div>
 <div class="card" id="wait" hidden><div aria-hidden="true"></div><h3 id="wait-text"></h3><p>Fill in one square a night and your patterns appear here.</p></div>
 <div id="stats" hidden>
 <div class="card" id="average"><b></b><div><h3>Average day</h3><p></p></div></div>
@@ -181,7 +178,13 @@ let pending = {};     // edits not saved yet: date -> {y, c, n}, or null for a c
 let col = null, store = '', ready = false, stop = null, slow, timer, busy = false, undo = null, message = '';
 
 const entry = k => k in pending ? pending[k] : days[k];
-const say = t => { message = t; $('status').textContent = t; };
+let sheet = false; // the note box: opens with a colour, or when a filled day is tapped
+let quiet;
+const info = () => { $('status').hidden = !message; $('info').hidden = !!message || sel !== now; $('today').hidden = !!message || sel === now; };
+function say(t) {
+  message = t; $('status').textContent = t; info();
+  clearTimeout(quiet); if (t === 'Saved' || t === 'Day cleared') quiet = setTimeout(() => say(''), 2500);
+}
 
 // Unsaved edits are mirrored here so closing the page mid-save loses nothing.
 const mirror = () => { try { localStorage.setItem(store, JSON.stringify(pending)); } catch {} };
@@ -289,14 +292,14 @@ function render() {
   $('scale').disabled = !ready;
   for (const r of $('scale').querySelectorAll('input')) r.checked = !!e && +r.value === e.c;
   const note = $('note');
-  note.disabled = !ready || !e;
-  note.placeholder = e ? 'Add a few words, so you remember why' : 'Pick a colour, then add a few words';
   const words = e ? e.n : '';
   if (note.value !== words && (document.activeElement !== note || note.dataset.k !== sel)) note.value = words;
   note.dataset.k = sel;
-  $('clear').hidden = !ready || !e;
+  $('sheet').hidden = !ready || !sheet || !(e || undo);
+  $('sheet').classList.toggle('low', +sel.slice(8) <= 8);
+  note.hidden = $('clear').hidden = !e;
   $('undo').hidden = !undo;
-  $('today').hidden = sel === now;
+  info();
   $('prev').disabled = year <= FIRST;
   $('next').disabled = year >= yearOf(now);
   $('day-back').disabled = sel <= key(FIRST, 1, 1);
@@ -304,7 +307,7 @@ function render() {
   $('save-backup').disabled = $('pick-backup').disabled = !ready;
   renderStats();
 }
-function pick(k) { undo = null; sel = k; if (message === 'Day cleared') say(''); render(); }
+function pick(k, open = true) { undo = null; sel = k; sheet = open && !!entry(k); if (message === 'Day cleared') say(''); render(); }
 
 function load() {
   stop?.(); clearTimeout(slow); days = {}; ready = false;
@@ -326,19 +329,20 @@ function reveal() { // scrolls only the year page; the picker stays pinned on to
   const view = box.getBoundingClientRect(), at = b.getBoundingClientRect(), top = view.top + $('panel').offsetHeight + 8, low = view.bottom - 12;
   if (at.bottom > low || at.top < top) box.scrollTop = Math.max(0, box.scrollTop + at.bottom - low); // as near the top as it can be
 }
-function go(y, k) { year = y; undo = null; sel = k || (y === yearOf(now) ? now : key(y, 12, 31)); load(); }
+function go(y, k) { year = y; undo = null; sheet = false; sel = k || (y === yearOf(now) ? now : key(y, 12, 31)); load(); }
 function step(n) {
   const d = new Date(+sel.slice(0, 4), +sel.slice(5, 7) - 1, +sel.slice(8) + n), k = key(d.getFullYear(), d.getMonth() + 1, d.getDate());
-  if (yearOf(k) === year) { pick(k); reveal(); } else go(yearOf(k), k);
+  if (yearOf(k) === year) { pick(k, sheet); reveal(); } else go(yearOf(k), k);
 }
 
 $('scale').innerHTML = COLORS.map((c, i) => `<label><input type="radio" name="mood" id="mood-${i}" value="${i}" aria-label="${i} out of 10"><span style="--c:${c}"></span></label>`).join('');
-$('scale').onchange = ev => { undo = null; edit(sel, { y: year, c: +ev.target.value, n: entry(sel)?.n || '' }); };
+$('scale').onchange = ev => { undo = null; sheet = true; edit(sel, { y: year, c: +ev.target.value, n: entry(sel)?.n || '' }); };
 $('note').oninput = ev => { const e = entry(sel); if (e) { undo = null; edit(sel, { y: year, c: e.c, n: ev.target.value }); } };
 $('note').onblur = () => { if (Object.keys(pending).length) flush(); };
+$('done').onclick = () => { sheet = false; undo = null; render(); };
 $('clear').onclick = () => { undo = { k: sel, v: entry(sel) }; edit(sel, null); $('undo').focus(); };
 $('undo').onclick = () => { const u = undo; undo = null; edit(u.k, u.v); };
-const toToday = () => { if (year === yearOf(now)) { pick(now); reveal(); } else go(yearOf(now)); };
+const toToday = () => { if (year === yearOf(now)) { pick(now, false); reveal(); } else go(yearOf(now)); };
 $('today').onclick = toToday;
 $('day-back').onclick = () => step(-1);
 $('day-on').onclick = () => step(1);
@@ -351,7 +355,7 @@ $('board').onkeydown = ev => {
   ev.preventDefault();
   const k = key(year, +sel.slice(5, 7) + step[0], +sel.slice(8) + step[1]);
   const b = $('board').querySelector(`[data-k="${k}"]:enabled`);
-  if (b) { pick(k); b.focus({ preventScroll: true }); reveal(); }
+  if (b) { pick(k, sheet); b.focus({ preventScroll: true }); reveal(); }
 };
 let downloads = null;
 window.claude?.use('downloads').then(d => { downloads = d; $('backup').hidden = !d; }).catch(() => {});
@@ -397,7 +401,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) { if (Object.keys(pending).length) flush(); return; }
   const t = todayKey(); if (t === now) return;
   const was = sel === now; now = t;
-  if (was && yearOf(now) !== year) go(yearOf(now)); else { if (was) sel = now; render(); }
+  if (was && yearOf(now) !== year) go(yearOf(now)); else { if (was) { sel = now; sheet = false; } render(); }
 });
 
 // Three pages side by side: swipe, or use the tab bar. The year is in the middle and opens first.
