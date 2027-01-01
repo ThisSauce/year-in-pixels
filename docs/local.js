@@ -1,5 +1,4 @@
 // Phone version only: stands in for the claude.ai store, keeping every day in this app on this device.
-window.onPhone = true;
 {
   const KEY = 'pixels-days';
   const read = () => JSON.parse(localStorage.getItem(KEY) || '{}'); // throws on damage, so damaged data is never overwritten
@@ -13,7 +12,7 @@ window.onPhone = true;
     }) }),
   };
   const save = async ({ filename, data }) => {
-    const file = new File([data], filename, { type: filename.endsWith('.ics') ? 'text/calendar' : 'application/json' });
+    const file = new File([data], filename, { type: 'application/json' });
     if (navigator.canShare?.({ files: [file] })) {
       try { await navigator.share({ files: [file] }); } catch (e) { throw { code: e.name === 'AbortError' ? 'declined' : 'unavailable' }; }
       return;

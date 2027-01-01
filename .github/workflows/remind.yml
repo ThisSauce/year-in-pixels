@@ -1,0 +1,30 @@
+name: Nightly reminder
+on:
+  schedule: # UTC. Both are 9:43 pm in Toronto: the first in summer, the second in winter.
+    - cron: '43 1 * * *'
+    - cron: '43 2 * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v5
+      - run: node .github/remind.mjs
+        env:
+          PUSH_CODE: ${{ secrets.PUSH_CODE }}
+          CRON: ${{ github.event.schedule }}
+  # GitHub stops timers in a repository with no commits for 60 days, so leave an empty one each month.
+  stay-awake:
+    if: github.event.schedule == '43 1 * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          [ "$(date -u +%d)" = 01 ] || exit 0
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit --allow-empty -m 'Keep the nightly timer on'
+          git push

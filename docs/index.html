@@ -71,11 +71,12 @@ textarea:disabled,textarea::placeholder{opacity:1;-webkit-text-fill-color:var(--
 .card>p{color:var(--soft);font-size:15px;margin-top:4px}
 .pair~p{margin-top:12px}
 .card>p:empty{display:none}
-.card .time{display:flex;align-items:center;justify-content:space-between;margin:12px 0;font-weight:600}
-input[type=time]{-webkit-appearance:none;appearance:none;height:48px;min-width:124px;padding:0 12px;border:1px solid var(--line);border-radius:14px;background:var(--bg);font-size:18px;font-weight:600;text-align:center}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
-.pair button{min-height:48px;border-radius:14px;font-weight:600;border:1px solid var(--line);padding:0 6px}
-.pair #add{background:var(--tag);color:#fff;border-color:var(--tag)}
+.pair>*,#remind-controls>button{display:grid;place-items:center;width:100%;min-height:48px;border-radius:14px;font-weight:600;border:1px solid var(--line);padding:0 6px;color:inherit;text-decoration:none}
+#remind-controls>button{margin-top:12px}#remind-controls .main{background:var(--tag);color:#fff;border-color:var(--tag)}
+#remind-controls p{color:var(--soft);font-size:15px;margin-top:12px}#remind-controls p:empty{display:none}
+summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer;margin-top:8px}summary::after{content:"›";margin-left:auto;font-size:24px;transition:transform .2s}[open]>summary::after{transform:rotate(90deg)}
+ol{margin:0;padding-left:24px}li{padding:2px 0}
 
 #wait{text-align:center;padding:28px 16px}
 #wait div{display:flex;justify-content:center;gap:8px;margin-bottom:16px}
@@ -114,14 +115,10 @@ dt{font-weight:600}dd{margin:0}dd:first-of-type{font-size:22px;font-weight:900;l
 <div id="pages">
 <section id="page-more" aria-label="Reminder and backup">
 <h1 class="top">Reminder and backup</h1>
-<p id="nofiles" class="hint">These aren't available in this view.</p>
-<div class="card" id="remind" hidden>
+<div class="card" id="remind">
 <h3>Nightly reminder</h3>
-<p>Your phone's calendar alerts you every night, even when this app is closed.</p>
-<label class="time">Remind me at <input type="time" id="remind-time" value="22:00"></label>
-<div class="pair"><button id="test">Test in 3 min</button><button id="add">Add to calendar</button></div>
-<p id="remind-msg" role="status"></p>
-<p>Changing the time? Delete the old event in Calendar first.</p>
+<p id="remind-text">Notifications come from the Pixels app on your phone. This version can't send them.</p>
+<div id="remind-controls"></div>
 </div>
 <div class="card" id="backup" hidden>
 <h3>Backup</h3>
@@ -165,6 +162,7 @@ dt{font-weight:600}dd{margin:0}dd:first-of-type{font-size:22px;font-weight:900;l
 </nav>
 </main>
 <script src="local.js"></script>
+<script src="notify.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -351,37 +349,8 @@ $('board').onkeydown = ev => {
   const b = $('board').querySelector(`[data-k="${k}"]:enabled`);
   if (b) { pick(k); b.focus(); }
 };
-// Nightly reminder: a page cannot send iPhone alerts, so it hands Calendar an event that does.
 let downloads = null;
-const stamp = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
-function calendar(start, daily) {
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Year in pixels//EN', 'BEGIN:VEVENT',
-    `UID:year-in-pixels-${daily ? 'nightly' : 'test'}-${Date.now()}`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`,
-    `DTSTART:${stamp(start)}`, 'DURATION:PT5M', ...(daily ? ['RRULE:FREQ=DAILY'] : []),
-    `SUMMARY:${daily ? 'How was today?' : 'Test: How was today?'}`, 'DESCRIPTION:Colour in one square.',
-    // No link from the phone version: it would open Safari, which cannot see the Home Screen app's days.
-    ...(window.onPhone ? [] : ['URL:']), 'TRANSP:TRANSPARENT',
-    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:How was today?', 'TRIGGER:PT0S', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
-}
-async function remind(start, daily) {
-  const msg = $('remind-msg');
-  try {
-    await downloads.save({ filename: daily ? 'nightly-reminder.ics' : 'reminder-test.ics', data: calendar(start, daily) });
-    const at = start.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-    msg.textContent = `Now open the file and add it to Calendar. ${daily ? 'The first alert comes ' + (start.getDate() === new Date().getDate() ? 'today' : 'tomorrow') : 'The test alert comes'} at ${at}.`;
-  } catch (e) {
-    msg.textContent = e?.code === 'declined' ? 'Nothing was added.' : "This view can't save the calendar file. Open the page in Safari and try again.";
-  }
-}
-try { $('remind-time').value = localStorage.getItem('pixels-remind') || '22:00'; } catch {}
-$('remind-time').onchange = ev => { try { localStorage.setItem('pixels-remind', ev.target.value); } catch {} };
-$('add').onclick = () => {
-  const [h, m] = ($('remind-time').value || '22:00').split(':').map(Number), d = new Date();
-  d.setHours(h, m, 0, 0); if (d <= new Date()) d.setDate(d.getDate() + 1);
-  remind(d, true);
-};
-$('test').onclick = () => remind(new Date(Date.now() + 3 * 60000), false);
-window.claude?.use('downloads').then(d => { downloads = d; $('remind').hidden = $('backup').hidden = !d; $('nofiles').hidden = !!d; }).catch(() => {});
+window.claude?.use('downloads').then(d => { downloads = d; $('backup').hidden = !d; }).catch(() => {});
 
 async function everyDay() {
   const years = []; for (let y = FIRST; y <= yearOf(now); y++) years.push(y);
